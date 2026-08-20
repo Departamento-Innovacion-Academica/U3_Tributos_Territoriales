@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Estampillas - Tabla Interactiva</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      background: #f6f8fc;
+      font-family: "Poppins", sans-serif;
+    }
+
+    .contenedor {
+      width: 100%;
+      max-width: 1200px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 36px 32px 32px;
+      box-shadow: 0 8px 40px rgba(3, 34, 61, 0.08);
+      border: 1px solid #eef0f6;
+    }
+
+    .tabla-wrapper {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid #eef0f6;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+      font-family: "Poppins", sans-serif;
+    }
+
+    thead {
+      background: #03223D;
+    }
+
+    thead th {
+      padding: 16px 20px;
+      text-align: left;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    thead th:last-child {
+      border-right: none;
+    }
+
+    tbody tr {
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+      position: relative;
+    }
+
+    tbody tr:hover {
+      background: #f0f4ff;
+      transform: scale(1.005);
+      box-shadow: 0 4px 20px rgba(3, 34, 61, 0.06);
+    }
+
+    tbody tr td {
+      transition: all 0.3s ease;
+      padding: 14px 20px;
+      font-size: 0.88rem;
+      color: #1a264a;
+      border-bottom: 1px solid #eef0f6;
+      line-height: 1.5;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover td {
+      color: #03223D;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Colores por fila */
+    .fila-1 td:first-child {
+      border-left: 4px solid #03223D;
+      font-weight: 600;
+      color: #03223D;
+    }
+
+    .fila-2 td:first-child {
+      border-left: 4px solid #356289;
+      font-weight: 600;
+      color: #356289;
+    }
+
+    .fila-3 td:first-child {
+      border-left: 4px solid #43388F;
+      font-weight: 600;
+      color: #43388F;
+    }
+
+    .fila-4 td:first-child {
+      border-left: 4px solid #4d62c8;
+      font-weight: 600;
+      color: #4d62c8;
+    }
+
+    /* ============================================ */
+    /* FILA EXPANDIDA - MUESTRA INFORMACIÓN ADICIONAL */
+    /* ============================================ */
+
+    .fila-detail {
+      display: none;
+      background: #f8faff;
+    }
+
+    .fila-detail td {
+      padding: 16px 20px;
+      font-size: 0.85rem;
+      color: #1a264a;
+      line-height: 1.6;
+      border-bottom: 1px solid #eef0f6;
+    }
+
+    .fila-detail .detail-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .fila-detail .detail-content strong {
+      color: #03223D;
+      font-weight: 600;
+    }
+
+    .fila-detail .detail-content .label {
+      font-weight: 600;
+      color: #356289;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .fila-detail .detail-content .info {
+      font-weight: 400;
+      color: #1a264a;
+    }
+
+    tr.abierto + tr.fila-detail {
+      display: table-row;
+    }
+
+    .fila-detail td {
+      background: #f5f7ff;
+      border-left: 4px solid #356289;
+    }
+
+    .fila-1 + .fila-detail td {
+      border-left-color: #03223D;
+    }
+
+    .fila-2 + .fila-detail td {
+      border-left-color: #356289;
+    }
+
+    .fila-3 + .fila-detail td {
+      border-left-color: #43388F;
+    }
+
+    .fila-4 + .fila-detail td {
+      border-left-color: #4d62c8;
+    }
+
+    /* Indicador de expansión */
+    .expand-icon {
+      display: inline-block;
+      transition: transform 0.3s ease;
+      font-size: 0.8rem;
+      color: #356289;
+      margin-left: 8px;
+    }
+
+    tr.abierto .expand-icon {
+      transform: rotate(180deg);
+    }
+
+    .fuente {
+      margin-top: 16px;
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      color: #6b7a9f;
+      font-style: italic;
+      text-align: right;
+      background: #f8f9fc;
+      border-radius: 8px;
+      border: 1px solid #eef0f6;
+    }
+
+    .fuente strong {
+      color: #03223D;
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .contenedor {
+        padding: 24px 16px 20px;
+        border-radius: 18px;
+      }
+
+      thead th,
+      tbody td {
+        padding: 10px 14px;
+        font-size: 0.78rem;
+      }
+
+      table {
+        min-width: 600px;
+      }
+
+      .fila-detail td {
+        padding: 12px 14px;
+        font-size: 0.78rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 16px 10px;
+      }
+
+      .contenedor {
+        padding: 16px 10px 16px;
+        border-radius: 14px;
+      }
+
+      thead th,
+      tbody td {
+        padding: 8px 10px;
+        font-size: 0.7rem;
+      }
+
+      table {
+        min-width: 500px;
+      }
+
+      .fuente {
+        font-size: 0.65rem;
+        padding: 6px 10px;
+      }
+
+      .fila-detail td {
+        padding: 10px 10px;
+        font-size: 0.7rem;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f0f2f7;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c8d0df;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #356289;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="contenedor">
+
+    <div class="tabla-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Estampilla</th>
+            <th>Base gravable</th>
+            <th>Tarifa</th>
+            <th>Liquidaciones parciales</th>
+            <th>Forma general de pago</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!-- FILA 1 -->
+          <tr class="fila-1">
+            <td>
+              <strong>Universidad Pedagógica</strong>
+              <span class="expand-icon">▾</span>
+            </td>
+            <td>Precio del contrato</td>
+            <td>0.5% del valor del contrato</td>
+            <td>0.5% de cada valor pagado o amortizado</td>
+            <td>Retención</td>
+          </tr>
+          <tr class="fila-detail">
+            <td colspan="5">
+              <div class="detail-content">
+                <span class="label">Información adicional</span>
+                <span class="info">La estampilla de la <strong>Universidad Pedagógica</strong> se aplica sobre contratos celebrados con esta entidad. La retención se realiza en el momento del pago o abono en cuenta.</span>
+              </div>
+            </td>
+          </tr>
+
+          <!-- FILA 2 -->
+          <tr class="fila-2">
+            <td>
+              <strong>Universidad Distrital</strong>
+              <span class="expand-icon">▾</span>
+            </td>
+            <td>Precio del contrato</td>
+            <td>1.1% del valor del contrato</td>
+            <td>1.1% de cada valor pagado o amortizado</td>
+            <td>Retención</td>
+          </tr>
+          <tr class="fila-detail">
+            <td colspan="5">
+              <div class="detail-content">
+                <span class="label">Información adicional</span>
+                <span class="info">La estampilla de la <strong>Universidad Distrital</strong> tiene una tarifa del 1.1%. Se aplica sobre contratos y convenios celebrados con la universidad.</span>
+              </div>
+            </td>
+          </tr>
+
+          <!-- FILA 3 -->
+          <tr class="fila-3">
+            <td>
+              <strong>Para el beneficio del adulto mayor</strong>
+              <span class="expand-icon">▾</span>
+            </td>
+            <td>Precio del contrato</td>
+            <td>2.0% del valor del contrato</td>
+            <td>2.0% de cada valor pagado o amortizado</td>
+            <td>Retención</td>
+          </tr>
+          <tr class="fila-detail">
+            <td colspan="5">
+              <div class="detail-content">
+                <span class="label">Información adicional</span>
+                <span class="info">La estampilla <strong>para el beneficio del adulto mayor</strong> tiene la tarifa más alta (2.0%). Los recursos recaudados se destinan a programas de apoyo a la población adulta mayor.</span>
+              </div>
+            </td>
+          </tr>
+
+          <!-- FILA 4 -->
+          <tr class="fila-4">
+            <td>
+              <strong>Pro-Cultura</strong>
+              <span class="expand-icon">▾</span>
+            </td>
+            <td>Precio del contrato</td>
+            <td>0.5% del valor del contrato</td>
+            <td>0.5% de cada valor pagado o amortizado</td>
+            <td>Retención</td>
+          </tr>
+          <tr class="fila-detail">
+            <td colspan="5">
+              <div class="detail-content">
+                <span class="label">Información adicional</span>
+                <span class="info">La estampilla <strong>Pro-Cultura</strong> se aplica para el fomento y desarrollo de actividades culturales en el Distrito Capital.</span>
+              </div>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <div class="fuente">
+      <strong>Fuente:</strong> Secretaría Distrital de Liquidación (2023). Concepto unificado de 2023/2014
+    </div>
+
+  </div>
+
+  <script>
+    // ============================================
+    // EXPANDIR / CONTRAER FILAS AL HACER CLIC
+    // ============================================
+
+    document.querySelectorAll('.fila-1, .fila-2, .fila-3, .fila-4').forEach(row => {
+      row.addEventListener('click', function() {
+        // Cerrar todas las demás filas
+        document.querySelectorAll('.fila-1, .fila-2, .fila-3, .fila-4').forEach(other => {
+          if (other !== this && other.classList.contains('abierto')) {
+            other.classList.remove('abierto');
+          }
+        });
+
+        // Alternar la fila actual
+        this.classList.toggle('abierto');
+      });
+    });
+
+    console.log('Tabla de Estampillas - Interactiva');
+    console.log('Paleta: #03223D / #356289 / #43388F / #4d62c8');
+  </script>
+
+</body>
+</html>
